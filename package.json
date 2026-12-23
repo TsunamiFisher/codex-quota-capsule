@@ -1,0 +1,39 @@
+{
+  "name": "codex-quota-capsule",
+  "version": "0.1.0-beta.1",
+  "description": "In-app quota monitor for OpenAI Codex Desktop. See remaining 5h and weekly limits, reset countdowns and context usage in the title bar. Codex 桌面版右上角额度监控插件。",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "codex-context-viewer": "./bin/codex-context-viewer.mjs",
+    "codex-quota-capsule": "./bin/codex-context-viewer.mjs"
+  },
+  "scripts": {
+    "install-app": "node ./bin/codex-context-viewer.mjs install",
+    "launch": "node ./bin/codex-context-viewer.mjs launch",
+    "start": "node ./bin/codex-context-viewer.mjs start",
+    "restart": "node ./bin/codex-context-viewer.mjs restart",
+    "daemon": "node ./bin/codex-context-viewer.mjs daemon",
+    "status": "node ./bin/codex-context-viewer.mjs status",
+    "stop": "node ./bin/codex-context-viewer.mjs stop",
+    "detach": "node ./bin/codex-context-viewer.mjs detach",
+    "uninstall-app": "node ./bin/codex-context-viewer.mjs uninstall",
+    "test": "node --test ./tests/unit.test.mjs"
+  },
+  "keywords": [
+    "codex",
+    "openai-codex",
+    "codex-desktop",
+    "codex-plugin",
+    "quota-monitor",
+    "usage-monitor",
+    "context-window",
+    "rate-limit",
+    "token-usage",
+    "titlebar",
+    "windows"
+  ]
+}

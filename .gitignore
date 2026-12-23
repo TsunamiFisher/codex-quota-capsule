@@ -1,0 +1,28 @@
+# Local runtime state, logs & caches (never commit)
+*.log
+*.pid
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+node_modules/
+dist/
+screenshots/
+local-config.json
+state.json
+history-cache*.json
+preferences.json
+
+# Local launcher and debug artifacts
+cdp.json
+.env
+.env.*
+*.jsonl
+*.zip
+*.lnk
+*.vbs
+*.pem
+*.key
+auth.json
+.codex/
+
