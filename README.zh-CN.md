@@ -14,14 +14,14 @@ Windows 11 测试版 · Node.js 22 及以上 · MIT 开源 · 可单独使用，
 
 把下面一段发给能操作本机的 AI 助手。
 
-> 帮我试用 Codex 额度胶囊 https://github.com/wangfisher4-prog/codex-quota-capsule 。先读 INSTALL.md 和 SECURITY.md，核对本机 Node.js 与 Codex Desktop，优先复用正在运行的 Prism。保留已有配置，先不开机自启。验证插件已连接，并确认右上角能看到真实额度。需要退出 Codex 或设置自启时先征得我同意。
+> 帮我试用 Codex 额度胶囊 https://github.com/fisher-tsunami/codex-quota-capsule 。先读 INSTALL.md 和 SECURITY.md，核对本机 Node.js 与 Codex Desktop，优先复用正在运行的 Prism。保留已有配置，先不开机自启。验证插件已连接，并确认右上角能看到真实额度。需要退出 Codex 或设置自启时先征得我同意。
 
 ## 手动试用
 
 下载仓库 ZIP 并解压到可信目录，或用下面的命令克隆。插件通过本机调试连接在 Codex 窗口中运行代码，读取本地会话日志，不修改应用安装包。运行前请看[隐私与安全说明](SECURITY.md)。
 
 ```powershell
-git clone https://github.com/wangfisher4-prog/codex-quota-capsule.git
+git clone https://github.com/fisher-tsunami/codex-quota-capsule.git
 cd codex-quota-capsule
 node --version
 node --test tests/unit.test.mjs
