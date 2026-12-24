@@ -1,6 +1,6 @@
 # Codex Quota Capsule
 
-[简体中文 · Codex 额度胶囊](README.zh-CN.md)  ·  [Installation](INSTALL.md)  ·  [Privacy](SECURITY.md)  ·  [Demo](docs/demo.gif)
+[简体中�?· Codex 额度胶囊](README.zh-CN.md)  ·  [Installation](INSTALL.md)  ·  [Privacy](SECURITY.md)  ·  [Demo](docs/demo.gif)
 
 **See your remaining Codex quota in the top-right corner of Codex Desktop.** Click the title bar to compare each usage limit with the time until it resets. Keep the conversation open the whole time.
 
@@ -14,14 +14,14 @@ In this example the weekly window has **32% of its quota left and 39% of its tim
 
 Copy this into a coding assistant with access to your machine.
 
-> Help me try Codex Quota Capsule from https://github.com/fisher-tsunami/codex-quota-capsule. Read INSTALL.md and SECURITY.md first. Check Node.js and Codex Desktop, reuse Prism if available, and keep my existing configuration. Try it without startup entries. Verify both the connection and the visible quota. Ask before closing Codex or enabling login startup.
+> Help me try Codex Quota Capsule from https://github.com/TsunamiFisher/codex-quota-capsule. Read INSTALL.md and SECURITY.md first. Check Node.js and Codex Desktop, reuse Prism if available, and keep my existing configuration. Try it without startup entries. Verify both the connection and the visible quota. Ask before closing Codex or enabling login startup.
 
 ## Try it on Windows
 
 Download and extract the repository ZIP or clone it below. Use a folder you trust. The viewer runs local JavaScript inside Codex through a loopback debugging connection and reads local session logs. It does not patch the installed app. [Read the security notes](SECURITY.md) before running it.
 
 ```powershell
-git clone https://github.com/fisher-tsunami/codex-quota-capsule.git
+git clone https://github.com/TsunamiFisher/codex-quota-capsule.git
 cd codex-quota-capsule
 node --version
 node --test tests/unit.test.mjs
@@ -45,7 +45,7 @@ Run `node bin/codex-context-viewer.mjs status`. Look for **attached** and at lea
 | Speed and cache | Estimated output tokens per second over a turn and cached input share. Tool time can affect speed. |
 | Usage | Token totals, a 16-week heatmap and local history. API-equivalent cost estimates are illustrative, not a bill. |
 
-Switch between the title bar and conversation toolbar in Settings. The interface defaults to Chinese. Select **设置 → EN** for English. The optional CLI button opens a terminal in the current workspace.
+Switch between the title bar and conversation toolbar in Settings. The interface defaults to Chinese. Select **设置 �?EN** for English. The optional CLI button opens a terminal in the current workspace.
 
 ## FAQ
 
