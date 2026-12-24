@@ -1,6 +1,6 @@
 # Codex Quota Capsule
 
-[简体中�?· Codex 额度胶囊](README.zh-CN.md)  ·  [Installation](INSTALL.md)  ·  [Privacy](SECURITY.md)  ·  [Demo](docs/demo.gif)
+[简体中文 · Codex 额度胶囊](README.zh-CN.md)  ·  [Installation](INSTALL.md)  ·  [Privacy](SECURITY.md)  ·  [Demo](docs/demo.gif)
 
 **See your remaining Codex quota in the top-right corner of Codex Desktop.** Click the title bar to compare each usage limit with the time until it resets. Keep the conversation open the whole time.
 
@@ -45,7 +45,7 @@ Run `node bin/codex-context-viewer.mjs status`. Look for **attached** and at lea
 | Speed and cache | Estimated output tokens per second over a turn and cached input share. Tool time can affect speed. |
 | Usage | Token totals, a 16-week heatmap and local history. API-equivalent cost estimates are illustrative, not a bill. |
 
-Switch between the title bar and conversation toolbar in Settings. The interface defaults to Chinese. Select **设置 �?EN** for English. The optional CLI button opens a terminal in the current workspace.
+Switch between the title bar and conversation toolbar in Settings. The interface defaults to Chinese. Select **设置 → EN** for English. The optional CLI button opens a terminal in the current workspace.
 
 ## FAQ
 
