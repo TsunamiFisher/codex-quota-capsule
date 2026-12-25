@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { formatWindowLabel, normalizeRateLimitsPayload, normalizeUsagePayload } from '../src/app-server-client.mjs';
 import { applyJsonlEvent, splitTokenUsage } from '../src/session-tracker.mjs';
 import { discoverCdpCandidates, isTargetCodexPage, parsePort } from '../src/cdp-client.mjs';
-import { findFreeLoopbackPort } from '../src/launcher.mjs';
+import { buildWindowsCommandLine, findFreeLoopbackPort, quoteWindowsArg } from '../src/launcher.mjs';
 import { buildInjectedUiScript } from '../src/ui-bundle.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -213,4 +213,14 @@ test('Standalone launcher allocates valid loopback port and prioritizes explicit
   assert.ok(candidates.length >= 1);
   assert.equal(candidates[0].port, 9333);
   assert.equal(candidates[0].source, 'explicit');
+});
+
+test('Windows detached command-line quoting preserves spaces, quotes, and backslashes', () => {
+  assert.equal(quoteWindowsArg('daemon'), 'daemon');
+  assert.equal(quoteWindowsArg('C:\\Program Files\\Codex App\\cli.mjs'), '"C:\\Program Files\\Codex App\\cli.mjs"');
+  assert.equal(quoteWindowsArg('a "quoted" path\\'), '"a \\"quoted\\" path\\\\"');
+  assert.equal(
+    buildWindowsCommandLine('C:\\Program Files\\nodejs\\node.exe', ['D:\\My Tools\\bin\\codex-context-viewer.mjs', 'daemon', '--port', '9222']),
+    '"C:\\Program Files\\nodejs\\node.exe" "D:\\My Tools\\bin\\codex-context-viewer.mjs" daemon --port 9222'
+  );
 });
