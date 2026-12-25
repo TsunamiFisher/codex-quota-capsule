@@ -2,11 +2,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawn } from 'node:child_process';
 import { APP_VERSION, RUNTIME_GLOBAL_KEY, getRuntimePaths } from '../src/config.mjs';
 import { CodexContextViewerDaemon } from '../src/daemon.mjs';
 import { CdpSession, discoverCdpCandidates, isTargetCodexPage, listLocalCdpPages, parsePort } from '../src/cdp-client.mjs';
-import { installEntrypoints, launchCodexDesktop, uninstallEntrypoints } from '../src/launcher.mjs';
+import { installEntrypoints, launchCodexDesktop, spawnDetachedProcess, uninstallEntrypoints } from '../src/launcher.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -92,13 +91,10 @@ async function stopDaemonAndDetach(paths, port) {
 async function startDetachedDaemon(paths, port) {
   const args = [__filename, 'daemon'];
   if (port) args.push('--port', String(port));
-  const child = spawn(process.execPath, args, {
-    detached: true,
-    stdio: 'ignore',
-    windowsHide: true,
+  const child = spawnDetachedProcess(process.execPath, args, {
     cwd: path.resolve(__dirname, '..'),
+    windowsHide: true,
   });
-  child.unref();
 
   const deadline = Date.now() + 6000;
   let state = null;
