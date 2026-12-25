@@ -12,6 +12,93 @@ const REPO_ROOT = path.resolve(path.dirname(__filename), '..');
 const CLI_ENTRY = path.join(REPO_ROOT, 'bin', 'codex-context-viewer.mjs');
 
 /**
+ * Quotes a single Windows CreateProcessW / CommandLineToArgvW argument safely.
+ */
+export function quoteWindowsArg(arg) {
+  const s = String(arg ?? '');
+  if (s.length > 0 && !/[\s"]/.test(s)) return s;
+  let out = '"';
+  let backslashes = 0;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (ch === '\\') {
+      backslashes += 1;
+    } else if (ch === '"') {
+      out += '\\'.repeat(backslashes * 2 + 1) + '"';
+      backslashes = 0;
+    } else {
+      if (backslashes > 0) {
+        out += '\\'.repeat(backslashes);
+        backslashes = 0;
+      }
+      out += ch;
+    }
+  }
+  if (backslashes > 0) out += '\\'.repeat(backslashes * 2);
+  out += '"';
+  return out;
+}
+
+/**
+ * Builds a Windows CommandLine string suitable for CreateProcessW / Win32_Process.Create.
+ */
+export function buildWindowsCommandLine(executable, args = []) {
+  const exe = String(executable ?? '').replace(/"/g, '');
+  const parts = [`"${exe}"`, ...args.map((a) => quoteWindowsArg(a))];
+  return parts.join(' ');
+}
+
+/**
+ * Spawns a detached background/GUI process that survives parent terminal Job Object teardown
+ * on Windows (e.g. when launched by AI coding assistants), falling back to standard detached spawn.
+ */
+export function spawnDetachedProcess(executable, args = [], { cwd = undefined, windowsHide = true } = {}) {
+  const hasCustomEnvOverride = Boolean(
+    process.env.CCV_DATA_DIR || process.env.CODEX_BIN || process.env.CODEX_DESKTOP_BIN
+  );
+
+  if (process.platform === 'win32' && !hasCustomEnvOverride) {
+    try {
+      const cmdLine = buildWindowsCommandLine(executable, args);
+      const psScript = [
+        '$si = New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{ ShowWindow = [uint16]$env:CCV_DETACH_SHOW }',
+        '$a = @{ CommandLine = $env:CCV_DETACH_CMD; ProcessStartupInformation = $si }',
+        'if ($env:CCV_DETACH_CWD) { $a.CurrentDirectory = $env:CCV_DETACH_CWD }',
+        '$r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments $a',
+        'Write-Output "$($r.ReturnValue):$($r.ProcessId)"',
+      ].join('; ');
+      const out = execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', psScript], {
+        encoding: 'utf8',
+        timeout: 5000,
+        windowsHide: true,
+        env: {
+          ...process.env,
+          CCV_DETACH_CMD: cmdLine,
+          CCV_DETACH_CWD: cwd || '',
+          CCV_DETACH_SHOW: windowsHide ? '0' : '1',
+        },
+      }).trim();
+      const match = out.match(/(?:^|\r?\n)0:(\d+)$/);
+      if (match) {
+        const pid = Number(match[1]);
+        if (Number.isInteger(pid) && pid > 0) {
+          return { pid, mode: 'win32-cim' };
+        }
+      }
+    } catch {}
+  }
+
+  const child = spawn(executable, args, {
+    detached: true,
+    stdio: 'ignore',
+    windowsHide,
+    ...(cwd ? { cwd } : {}),
+  });
+  child.unref();
+  return { pid: child.pid ?? null, mode: 'spawn' };
+}
+
+/**
  * Finds an available ephemeral TCP port strictly bound to 127.0.0.1.
  */
 export function findFreeLoopbackPort() {
@@ -167,17 +254,12 @@ export async function launchCodexDesktop({ port = null } = {}) {
   }
 
   const chosenPort = parsePort(port) || (await findFreeLoopbackPort());
-  const child = spawn(
+  const spawned = spawnDetachedProcess(
     bin.exe,
     [`--remote-debugging-port=${chosenPort}`, '--remote-debugging-address=127.0.0.1'],
-    {
-      detached: true,
-      stdio: 'ignore',
-      windowsHide: false,
-    }
+    { windowsHide: false }
   );
-  child.unref();
-  writeLauncherCdpState(chosenPort, child.pid);
+  writeLauncherCdpState(chosenPort, spawned.pid);
 
   // Wait up to 8s for Electron renderer target to appear on loopback CDP
   const deadline = Date.now() + 8000;
@@ -194,7 +276,7 @@ export async function launchCodexDesktop({ port = null } = {}) {
     ok: true,
     reused: false,
     port: chosenPort,
-    pid: child.pid,
+    pid: spawned.pid,
     source: bin.source,
     reachable,
   };
